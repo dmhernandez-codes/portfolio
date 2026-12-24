@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sample Map Gallery</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+:root{--bg:#f3f6f4;--card:#fff;--ink:#132a22;--mute:#53685f;--line:#cbd8d1;--accent:#0f6b50}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1a16;--card:#182721;--ink:#e6f0eb;--mute:#9fb4aa;--line:#30463d;--accent:#5fd0a8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+main{max-width:68rem;margin:auto;padding:1.5rem 1rem}
+a{color:var(--accent)}
+h1{margin:.5rem 0}
+input,.f button{font:inherit;border:1px solid var(--line);border-radius:.4rem;padding:.5rem .8rem;background:var(--card);color:var(--ink)}
+.f{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}
+.f button{cursor:pointer}
+.f button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+#map{height:26rem;border-radius:.6rem;z-index:0}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:1rem;margin-top:1rem}
+.c{text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:.6rem;padding:1rem;cursor:pointer}
+.c small{display:block;color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<a href="/">Back to portfolio</a>
+<h1>Community Map Gallery</h1>
+<p>Sample only. The places and details are made up for demonstration.</p>
+<div class="f" id="f"><input id="q" type="search" placeholder="Search places" aria-label="Search places"></div>
+<div id="map"></div>
+<p id="count" aria-live="polite"></p>
+<div id="list"></div>
+</main>
+<script>
+try{if(localStorage.getItem('theme')==='dark'||(!localStorage.getItem('theme')&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark'}catch(e){}
+// EDIT YOUR LOCATIONS HERE: name, category, latitude, longitude, description
+const places=[
+["Sample Health Center A","Health",13.9411,121.1631,"Check-ups and vaccination schedule."],
+["Sample Health Center B","Health",13.7565,121.0583,"Maternal care and basic consultation."],
+["Sample School A","Schools",14.0863,121.1494,"Public school and training venue."],
+["Sample School B","Schools",13.8450,121.2060,"Computer lab open for community use."],
+["Sample Evacuation Site A","Evacuation",13.9300,120.8130,"Covered court with water supply."],
+["Sample Evacuation Site B","Evacuation",13.8240,121.3950,"Multi-purpose hall."]];
+const colors={Health:"#d9480f",Schools:"#1c64c4",Evacuation:"#7b3fb5"};
+const $=id=>document.getElementById(id);
+let map,layer,cat="All";
+const marks=new Map();
+if(window.L){
+map=L.map('map').setView([13.9,121.1],10);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+layer=L.layerGroup().addTo(map);
+}else $('map').textContent='The map did not load. The list below still works.';
+function draw(){
+const q=$('q').value.toLowerCase();
+const shown=places.filter(p=>(cat==="All"||p[1]===cat)&&p[0].toLowerCase().includes(q));
+$('list').textContent='';marks.clear();if(layer)layer.clearLayers();
+shown.forEach(p=>{
+const c=colors[p[1]];
+if(layer)marks.set(p,L.circleMarker([p[2],p[3]],{radius:10,color:'#fff',weight:2,fillColor:c,fillOpacity:1}).bindPopup(`<b>${p[0]}</b><br>${p[4]}`).addTo(layer));
+const b=document.createElement('button');b.className='c';b.style.setProperty('--c',c);
+b.innerHTML=`<strong>${p[0]}</strong><small>${p[1]}</small>${p[4]}`;
+b.onclick=()=>{if(!map)return;map.setView([p[2],p[3]],13);marks.get(p).openPopup();$('map').scrollIntoView({block:'center'})};
+$('list').append(b)});
+$('count').textContent=shown.length+(shown.length===1?' place':' places')+' shown';
+}
+["All",...Object.keys(colors)].forEach(n=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',n===cat);b.onclick=()=>{cat=n;document.querySelectorAll('.f button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};$('f').append(b)});
+$('q').oninput=draw;draw();
+</script>
+</body>
+</html>
