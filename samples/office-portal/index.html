@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sample Office Portal</title>
+<meta name="claude:search" content="A sample website for a fictional public office, with a menu, rotating banner, news, statements, timeline and footer. A layout mockup in a government portal style.">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#333;font:15px/1.7 "Open Sans",system-ui,sans-serif}
+a{color:inherit;text-decoration:none}
+.w{max-width:1040px;margin:auto;padding:0 20px}
+.note{background:#fcda20;text-align:center;font-size:13px;padding:4px}
+.top{background:#021269;height:38px}
+header{border-bottom:1px solid #ddd}
+header .w{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding-top:18px;padding-bottom:18px}
+header strong{color:#021269;font-size:17px}
+nav{display:flex;flex-wrap:wrap;gap:24px;font-size:13px}
+.hero{background:#00346c;color:#fff}
+.hero .w{min-height:340px;padding-top:70px;padding-bottom:30px}
+h1{color:#f7ad55;font-size:clamp(32px,5vw,48px);line-height:1.1;margin:0 0 14px;max-width:16ch}
+.dots button{width:12px;height:12px;border-radius:50%;border:0;margin-right:8px;background:#fff6;cursor:pointer}
+.dots button[aria-current="true"]{background:#fff}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:40px;padding-top:24px;padding-bottom:30px}
+h2{text-align:center;text-transform:uppercase;font-size:25px;margin:0;padding-bottom:6px;border-bottom:2px dotted #999}
+article{padding-top:18px}
+h3{font-size:14px;line-height:1.4;margin:0}
+small{color:#777}
+.btn{display:block;width:max-content;margin:18px auto;padding:6px 22px;color:#fff;font-size:12px;background:linear-gradient(#3e4188,#0f1188)}
+.tt{text-align:center;font-size:25px;margin:10px}
+ol{background:linear-gradient(100deg,#b2944b,#d6ae68,#b2944b);list-style:none;margin:0;padding:36px 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:30px;text-align:center}
+li span{display:block;background:#666;color:#fff;font-size:30px;line-height:110px}
+footer{background:#595959;color:#fff;padding:34px 0;font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<div class="note">Sample layout only. This is not a real government website. <a href="/" style="text-decoration:underline">Back to portfolio</a></div>
+<div class="top"></div>
+<header><div class="w"><strong>Office for Community Development</strong>
+<nav><a href="#home">Home</a><a href="#news">News</a><a href="#statements">Statements</a><a href="#timeline">Timeline</a><a href="#contact">Contact</a></nav></div></header>
+<section class="hero" id="home"><div class="w" aria-live="polite"><h1 id="t"></h1><p id="p"></p><div class="dots" id="d"></div></div></section>
+<main>
+<div class="w cols">
+<section id="news"><h2>Latest news</h2><div id="n"></div><a class="btn" href="#news">More News</a></section>
+<section id="statements"><h2>Statements</h2><div id="s"></div><a class="btn" href="#statements">More Statements</a></section>
+<section><h2>Follow us</h2><article><h3>@SampleOffice</h3><p>Follow our page for announcements, schedules and community updates.</p></article></section>
+</div>
+<h2 class="tt" id="timeline" style="border:0">Timeline of Our Programs</h2><ol id="tl"></ol>
+</main>
+<footer id="contact"><div class="w"><strong>Office for Community Development</strong><br>Sample address, City Hall Building<br>info@example.com</div></footer>
+<script>
+// EDIT YOUR CONTENT HERE
+const banners=[
+["Services closer to every community","Find programs, announcements and public documents in one place."],
+["Citizen’s Charter now online","Check requirements and processing steps before you visit."],
+["Join the community consultation","Share your concerns and suggestions with our team."]];
+const news=[
+["Barangay help desks open in pilot areas","December 18, 2026","Residents can now ask about programs without traveling to the main office."],
+["Staff complete digital records training","December 10, 2026","The training covered filing, search and data privacy basics."],
+["Year-end report being prepared","December 3, 2026","Teams are compiling accomplishments and targets for next year."]];
+const statements=[
+["Message on the holiday season","December 22, 2026"],
+["Statement on public consultation results","November 28, 2026"]];
+const timeline=[["2023","Office program launched"],["2024","First community consultations"],["2025","Records moved to a central database"],["2026","Online services portal introduced"]];
+const $=id=>document.getElementById(id);
+let cur=0;
+function show(i){cur=i;$("t").textContent=banners[i][0];$("p").textContent=banners[i][1];[...$("d").children].forEach((b,j)=>b.setAttribute("aria-current",j===i))}
+banners.forEach((_,i)=>{const b=document.createElement("button");b.setAttribute("aria-label","Show banner "+(i+1));b.onclick=()=>show(i);$("d").append(b)});
+show(0);
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches)setInterval(()=>show((cur+1)%banners.length),6000);
+$("n").innerHTML=news.map(n=>`<article><h3>${n[0]}</h3><small>${n[1]}</small><p>${n[2]}</p></article>`).join("");
+$("s").innerHTML=statements.map(s=>`<article><h3>${s[0]}</h3><small>${s[1]}</small></article>`).join("");
+$("tl").innerHTML=timeline.map(t=>`<li><span>${t[0]}</span><strong>${t[1]}</strong></li>`).join("");
+</script>
+</body>
+</html>
